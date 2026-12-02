@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UCB x Noxide Local Legends 3 · Broadcast / checkin_bw · built from the LL3 HTML screens.  -->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1920" Height="1080" Background="Transparent">
+<Canvas Width="1920" Height="1080" ClipToBounds="True">
+<Image Source="file:///C:/LL3_vMix/Layers/LL3_Broadcast_L2_checkin_bw.png" Width="1920" Height="1080" Stretch="Fill"/>
+<Grid Canvas.Left="820" Canvas.Top="780" Width="780" Height="50"><Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock x:Name="ci_line" Text="CHECK-IN CLOSES 3:00 PM · HARD CLOSE 3:15" FontFamily="file:///C:/LL3_vMix/Fonts/#Oswald" FontWeight="Bold" FontSize="30" Foreground="#FFE3A0" TextAlignment="Left"><TextBlock.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.8"/></TextBlock.Effect></TextBlock></Viewbox></Grid>
+</Canvas>
+</UserControl>

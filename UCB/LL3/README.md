@@ -12,4 +12,4 @@ Public times: doors 12:00 · casual 1–3 · check-in closes 3:00 · opening 3:1
 
 All art carries a faint Black Winter background watermark.
 
-Built by Black Winter for UCB (Ultimate Competitive Battlegrounds). Venue: Noxide Esports. Partners: Rebellion, District Pit BBQ.
+Built by Black Winter for UCB (Ultimate Competitive Battlegrounds). Venue: Noxide Esports. Partners: Rebellion, Next Level Gaming and Entertainment, Checkpoint Entertainment, District Pit BBQ (food).
