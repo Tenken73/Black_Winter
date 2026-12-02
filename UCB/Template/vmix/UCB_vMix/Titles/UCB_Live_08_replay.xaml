@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UCB x Noxide UCB template · Live / replay · built from the LL3 HTML screens. Camera/replay window(s) at x240 y196 1440x810. -->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1920" Height="1080" Background="Transparent">
+<Canvas Width="1920" Height="1080" ClipToBounds="True">
+<Image Source="file:///C:/UCB_vMix/Layers/UCB_Live_L2_replay.png" Width="1920" Height="1080" Stretch="Fill"/>
+<Grid Canvas.Left="296" Canvas.Top="922" Width="968" Height="60"><Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock x:Name="replayline" Text="TEKKEN 8 • KAZUYA VS RYU" FontFamily="file:///C:/UCB_vMix/Fonts/#Oswald" FontWeight="SemiBold" FontSize="30" Foreground="#F3EAD6" TextAlignment="Left"><TextBlock.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="2" Opacity="0.8"/></TextBlock.Effect></TextBlock></Viewbox></Grid>
+</Canvas>
+</UserControl>
