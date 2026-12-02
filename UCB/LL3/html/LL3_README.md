@@ -20,6 +20,8 @@ Rebuild after edits: `python layers/src/LL3_build_brackets.py`, `LL3_build_teamb
 Sheet links: `../LL3_Sheet_Links.md`.
 History snapshot comes from `../data/LL3_HIST_*.csv`; replace those CSVs and rebuild to refresh.
 
+Before results: with Sheet sync on, Brackets fills registered players from STARTGG_ENTRANTS by start.gg seed ("PROJECTED SEEDS", byes advance, redraws if seeds change). Real results take over as they arrive.
+
 Double down: names turn crimson. Bracket = Edit → Double-down players (comma list), or automatic from the results tabs. Matchup/Live = P1/P2 double down fields, or automatic from OVERLAY_FEED.
 
 Countdowns use your computer's clock: type a time like `3:25 PM` in Edit.
