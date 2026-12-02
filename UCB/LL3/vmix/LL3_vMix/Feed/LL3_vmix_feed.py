@@ -11,7 +11,7 @@ Fields that are typed by hand (commentators, interview, sponsors, schedule, team
 import csv, io, json, os, sys, time, urllib.request, datetime
 
 PUB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTaAgteflchmzRCDyA80XsnOXJojjjDzfgLb3jkrETlINnvcKE528xwNv4Hblpd3Qp63DryqP3V843N/pub?gid={}&single=true&output=csv"
-TABS = dict(overlay=1657737695, res_tekken8=1610380139, res_sf6=831957625, entrants=402715452, red_roster=0, red_matches=0)   # Redemption: add the gid of REDEMPTION_STANDINGS_FEED / _MATCH_FEED once published (kept off the public copy)
+TABS = dict(overlay=1657737695, res_tekken8=1610380139, res_sf6=831957625, entrants=402715452, red_roster=710695801, red_matches=516303370)
 GAMES = {"tekken8": "Tekken 8", "sf6": "Street Fighter 6"}
 SIZE_OVERRIDE = {"tekken8": None, "sf6": None}      # set 16 / 32 / 64 to force a bracket size
 SHOW_POT = False                                     # Redemption pot stays "TBA" until True
@@ -251,7 +251,6 @@ def write(name, o):
 def once():
     data = {}
     for k, gid in TABS.items():
-        if not gid: data[k] = []; continue
         try: data[k] = fetch(gid)
         except Exception as e: print("fetch failed", k, e); data[k] = []
     for g in GAMES:
