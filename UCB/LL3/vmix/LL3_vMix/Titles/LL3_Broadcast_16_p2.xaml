@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- UCB x Noxide Local Legends 3 · Broadcast / p2 · built from the LL3 HTML screens.  -->
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1920" Height="1080" Background="Transparent">
-<Canvas Width="1920" Height="1080" ClipToBounds="True">
-<Image Source="file:///C:/LL3_vMix/Layers/LL3_Broadcast_L2_p2.png" Width="1920" Height="1080" Stretch="Fill"/>
-
-</Canvas>
-</UserControl>
