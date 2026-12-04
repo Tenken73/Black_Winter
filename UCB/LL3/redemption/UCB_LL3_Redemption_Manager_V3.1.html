@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UCB Local Legends 3 — Redemption Manager V3.1</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #131a2b;
+    --panel-2: #1b243b;
+    --border: #2a3757;
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.02em; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sync-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sync-badge.synced { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+  .sync-badge.offline { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+  .sync-badge.syncing { color: #7dd3fc; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); background: #23304f; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #0369a1; }
+  button.success { background: #15803d; border-color: #22c55e; color: #fff; }
+  button.warn { background: #b45309; border-color: #f59e0b; color: #fff; }
+  button.danger { background: #b91c1c; border-color: #ef4444; color: #fff; }
+  button.small { padding: 4px 8px; font-size: 12px; }
+
+  .container { max-width: 1400px; margin: 0 auto; padding: 16px 20px 48px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+  .tab-btn { padding: 9px 16px; font-size: 14px; }
+  .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .kpi label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .kpi .val.gold { color: var(--gold); }
+  .kpi .val.green { color: var(--green); }
+  .kpi .val.accent { color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-head h2 { margin: 0; font-size: 15px; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="text"], input[type="password"], input[type="number"], input[type="url"], select {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, input[type="password"]:focus, input[type="url"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 8px; text-align: left; border-bottom: 1px solid rgba(42,55,87,0.65); }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  tr.leader td { background: rgba(245, 158, 11, 0.08); }
+  tr.eliminated td { opacity: 0.6; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pill.active { background: rgba(34,197,94,0.16); color: #86efac; }
+  .pill.elim { background: rgba(239,68,68,0.16); color: #fca5a5; }
+  .pill.champ { background: rgba(245,158,11,0.22); color: #fde68a; }
+  .pill.tb { background: rgba(168,85,247,0.22); color: #d8b4fe; }
+  .pill.ff { background: rgba(245,158,11,0.22); color: #fcd34d; }
+  .pill.dns { background: rgba(239,68,68,0.22); color: #fca5a5; }
+
+  .match-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .match-card.live { border-color: #22c55e; }
+  .match-card.tie { border-color: var(--purple); }
+  .match-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .match-players { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .match-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .sync-drawer {
+    display: none;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .sync-drawer.open { display: block; }
+  .sync-grid { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 10px; align-items: end; }
+  @media (max-width: 800px) { .sync-grid { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .field input { width: 100%; }
+
+  .banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .banner.champ { background: rgba(245,158,11,0.18); border: 1px solid var(--gold); color: #fde68a; }
+  .banner.tb { background: rgba(168,85,247,0.18); border: 1px solid var(--purple); color: #e9d5ff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>UCB Local Legends 3 — Redemption Manager V3.1</h1>
+    <small>$10 Buy-In = 3 Tokens ($5 Pot / $5 Noxide) • FT2 • Offline-First + Live Sheet Sync</small>
+  </div>
+  <div class="header-right">
+    <span id="syncBadge" class="sync-badge offline" title="Local storage is always authoritative">
+      <span class="dot"></span><span id="syncBadgeText">Offline - Local Saved</span>
+    </span>
+    <button onclick="toggleSyncPanel()">Live Sheet Sync</button>
+    <button id="undoBtn" onclick="undoAction()" disabled>Undo</button>
+    <button onclick="downloadJsonBackup()">Backup JSON</button>
+    <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+    <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importJsonBackup(event)" />
+    <button onclick="exportCsv()">Export CSV</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Non-blocking Live Sheet Sync Settings Panel -->
+  <section id="syncDrawer" class="sync-drawer">
+    <div class="card-head">
+      <h2>Live Sheet Sync Settings (RedemptionSync.gs Web App)</h2>
+      <small style="color:var(--muted)">Non-blocking fire-and-forget POST on every save. Network issues never block desk operations.</small>
+    </div>
+    <div class="sync-grid">
+      <div class="field">
+        <label for="syncUrlInput">Apps Script Web App URL (https://script.google.com/macros/s/.../exec)</label>
+        <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+      </div>
+      <div class="field">
+        <label for="syncSecretInput">REDEMPTION_SYNC_SECRET</label>
+        <input id="syncSecretInput" type="password" placeholder="Shared secret set in UCB Ops menu" />
+      </div>
+      <div class="form-row">
+        <button class="primary" onclick="saveSyncSettings()">Save &amp; Sync Now</button>
+        <button onclick="toggleSyncPanel()">Close</button>
+      </div>
+    </div>
+    <div id="syncDebugMsg" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+  </section>
+
+  <!-- Game Selector & Desk Controls -->
+  <div class="tabs">
+    <button id="tabTEKKEN8" class="tab-btn active" onclick="switchGame('TEKKEN8')">Tekken 8</button>
+    <button id="tabSF6" class="tab-btn" onclick="switchGame('SF6')">Street Fighter 6</button>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <label style="font-size:12px;color:var(--muted)">Setups:
+        <input id="setupCountInput" type="number" min="1" max="12" value="2" style="width:60px;margin-left:4px" onchange="updateSetupCount(this.value)" />
+      </label>
+      <button id="lockBuyinsBtn" class="warn" onclick="toggleBuyinsLock()">Lock Buy-Ins</button>
+      <button id="closeGameBtn" class="danger" onclick="closeGame()">Close Game (6:30 PM)</button>
+    </div>
+  </div>
+
+  <div id="gameBanner"></div>
+
+  <!-- Economic & Competition KPIs -->
+  <div class="kpi-row">
+    <div class="kpi"><label>Active Players</label><div id="kpiActive" class="val accent">0</div></div>
+    <div class="kpi"><label>Total Buy-Ins</label><div id="kpiBuyins" class="val">0</div></div>
+    <div class="kpi"><label>Cash Collected ($10)</label><div id="kpiCash" class="val">$0</div></div>
+    <div class="kpi"><label>Prize Pot ($5/buy-in)</label><div id="kpiPot" class="val gold">$0</div></div>
+    <div class="kpi"><label>Noxide Share ($5/buy-in)</label><div id="kpiNoxide" class="val green">$0</div></div>
+    <div class="kpi"><label>Current Rotation</label><div id="kpiRotation" class="val">R1</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Column: Roster & Leaderboard -->
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Add Player ($10 Entry = 3 Tokens)</h2>
+        </div>
+        <div class="form-row">
+          <input id="newPlayerTag" type="text" placeholder="Enter gamer tag..." style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter') addPlayer()" />
+          <button id="addPlayerBtn" class="primary" onclick="addPlayer()">+ Add Player ($10)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Token Leaderboard</h2>
+          <small style="color:var(--muted)">Invariant: tokens = (3 × buyins) + wins − losses</small>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Gamer Tag</th>
+                <th>Tokens</th>
+                <th>W-L</th>
+                <th>Buy-Ins</th>
+                <th>Byes</th>
+                <th>Status / Action</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Rotations, Active Setups, Queue & History -->
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Active Setups &amp; Queue</h2>
+          <div class="form-row">
+            <button id="generateRotBtn" class="primary" onclick="generateRotation()">Generate Next Rotation</button>
+          </div>
+        </div>
+        <div id="liveMatchesBox"></div>
+        <div id="queuedMatchesBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Completed Match History</h2>
+        </div>
+        <div style="max-height:360px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Match</th>
+                <th>Result</th>
+                <th>Tag</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'ucb-ll3-redemption-v3';
+  const SYNC_SETTINGS_KEY = 'ucb-ll3-redemption-sync-v31';
+  const TOKENS_PER_BUYIN = 3;
+  const FEE_PER_BUYIN = 10;
+  const POT_SHARE = 5;
+  const NOXIDE_SHARE = 5;
+
+  let activeGameKey = 'TEKKEN8';
+  let undoStack = [];
+  let state = loadState();
+  let syncSettings = loadSyncSettings();
+
+  function createEmptyGame(gameKey, displayName) {
+    return {
+      gameKey: gameKey,
+      displayName: displayName,
+      buyinsLocked: false,
+      closed: false,
+      championId: null,
+      championTag: '',
+      rotation: 0,
+      setupCount: 2,
+      tiebreakActive: false,
+      tiebreakRound: 0,
+      players: [],
+      matches: []
+    };
+  }
+
+  function createDefaultState() {
+    return {
+      version: 3,
+      updatedAt: new Date().toISOString(),
+      games: {
+        TEKKEN8: createEmptyGame('TEKKEN8', 'Tekken 8'),
+        SF6: createEmptyGame('SF6', 'Street Fighter 6')
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      if (parsed && Number(parsed.version) === 3 && parsed.games) {
+        if (!parsed.games.TEKKEN8) parsed.games.TEKKEN8 = createEmptyGame('TEKKEN8', 'Tekken 8');
+        if (!parsed.games.SF6) parsed.games.SF6 = createEmptyGame('SF6', 'Street Fighter 6');
+        return parsed;
+      }
+    } catch (e) {
+      console.error('Failed to load local state:', e);
+    }
+    return createDefaultState();
+  }
+
+  function loadSyncSettings() {
+    try {
+      const raw = localStorage.getItem(SYNC_SETTINGS_KEY);
+      return raw ? JSON.parse(raw) : { url: '', secret: '' };
+    } catch (e) {
+      return { url: '', secret: '' };
+    }
+  }
+
+  function enforceTokenInvariant(game) {
+    for (const p of game.players) {
+      p.tokens = (TOKENS_PER_BUYIN * p.buyins) + p.wins - p.losses;
+    }
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state));
+    if (undoStack.length > 40) undoStack.shift();
+    document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  }
+
+  function save() {
+    enforceTokenInvariant(state.games.TEKKEN8);
+    enforceTokenInvariant(state.games.SF6);
+    state.updatedAt = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    render();
+    triggerLiveSheetSync();
+  }
+
+  function setSyncBadge(mode, text, debugText) {
+    const badge = document.getElementById('syncBadge');
+    badge.className = 'sync-badge ' + mode;
+    document.getElementById('syncBadgeText').textContent = text;
+    if (debugText !== undefined) {
+      document.getElementById('syncDebugMsg').textContent = debugText;
+    }
+  }
+
+  // Non-blocking fire-and-forget POST to RedemptionSync.gs
+  function triggerLiveSheetSync() {
+    const url = (syncSettings.url || '').trim();
+    const secret = (syncSettings.secret || '').trim();
+    if (!url || !secret) {
+      setSyncBadge('offline', 'Offline - Local Saved');
+      return;
+    }
+
+    setSyncBadge('syncing', 'Syncing...');
+    const body = JSON.stringify({ secret: secret, state: state });
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(json) {
+        if (json && json.ok) {
+          setSyncBadge('synced', 'Synced', 'Last live sync: ' + (json.syncedAt || new Date().toLocaleTimeString()));
+        } else {
+          setSyncBadge('offline', 'Offline - Local Saved', 'Sync rejected: ' + ((json && json.error) || 'Unknown error'));
+        }
+      })
+      .catch(function(err) {
+        setSyncBadge('offline', 'Offline - Local Saved', 'Network/CORS error (local save intact): ' + err.message);
+      });
+  }
+
+  function getGame() {
+    return state.games[activeGameKey];
+  }
+
+  function hasPendingMatch(game, playerId) {
+    return game.matches.some(function(m) {
+      return (m.status === 'live' || m.status === 'queued') && (m.p1Id === playerId || m.p2Id === playerId);
+    });
+  }
+
+  function canBuyback(game, player) {
+    return !game.closed && !game.buyinsLocked && !game.tiebreakActive && player.tokens === 0 && !hasPendingMatch(game, player.id);
+  }
+
+  function promoteQueuedMatches(game) {
+    const usedSetups = new Set(
+      game.matches.filter(function(m) { return m.status === 'live' && m.setup; }).map(function(m) { return Number(m.setup); })
+    );
+    const maxSetups = Math.max(1, Number(game.setupCount || 2));
+
+    for (const m of game.matches) {
+      if (m.status !== 'queued') continue;
+      for (let s = 1; s <= maxSetups; s++) {
+        if (!usedSetups.has(s)) {
+          m.status = 'live';
+          m.setup = s;
+          usedSetups.add(s);
+          break;
+        }
+      }
+    }
+  }
+
+  window.switchGame = function(key) {
+    activeGameKey = key;
+    document.getElementById('tabTEKKEN8').classList.toggle('active', key === 'TEKKEN8');
+    document.getElementById('tabSF6').classList.toggle('active', key === 'SF6');
+    render();
+  };
+
+  window.toggleSyncPanel = function() {
+    const el = document.getElementById('syncDrawer');
+    el.classList.toggle('open');
+    document.getElementById('syncUrlInput').value = syncSettings.url || '';
+    document.getElementById('syncSecretInput').value = syncSettings.secret || '';
+  };
+
+  window.saveSyncSettings = function() {
+    syncSettings = {
+      url: document.getElementById('syncUrlInput').value.trim(),
+      secret: document.getElementById('syncSecretInput').value.trim()
+    };
+    localStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify(syncSettings));
+    triggerLiveSheetSync();
+  };
+
+  window.updateSetupCount = function(val) {
+    const game = getGame();
+    pushUndo();
+    game.setupCount = Math.max(1, Math.min(12, Number(val) || 2));
+    promoteQueuedMatches(game);
+    save();
+  };
+
+  window.addPlayer = function() {
+    const game = getGame();
+    if (game.closed || game.buyinsLocked || game.tiebreakActive) return;
+
+    const input = document.getElementById('newPlayerTag');
+    const tag = input.value.trim();
+    if (!tag) return;
+
+    const dup = game.players.some(function(p) { return p.tag.toLowerCase() === tag.toLowerCase(); });
+    if (dup) {
+      alert('Player "' + tag + '" is already in ' + game.displayName + '. Use Buyback if they are at 0 tokens.');
+      return;
+    }
+
+    pushUndo();
+    game.players.push({
+      id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      tag: tag,
+      buyins: 1,
+      wins: 0,
+      losses: 0,
+      byes: 0,
+      tokens: TOKENS_PER_BUYIN
+    });
+    input.value = '';
+    save();
+  };
+
+  window.buybackPlayer = function(playerId) {
+    const game = getGame();
+    const player = game.players.find(function(p) { return p.id === playerId; });
+    if (!player || !canBuyback(game, player)) return;
+
+    pushUndo();
+    player.buyins += 1;
+    save();
+  };
+
+  window.toggleBuyinsLock = function() {
+    const game = getGame();
+    if (game.closed) return;
+    pushUndo();
+    game.buyinsLocked = !game.buyinsLocked;
+    save();
+  };
+
+  window.generateRotation = function() {
+    const game = getGame();
+    if (game.closed || game.tiebreakActive) return;
+
+    const eligible = game.players.filter(function(p) {
+      return p.tokens > 0 && !hasPendingMatch(game, p.id);
+    });
+    if (eligible.length < 2) {
+      alert('Need at least 2 active players without pending matches to generate a rotation.');
+      return;
+    }
+
+    pushUndo();
+    game.rotation += 1;
+
+    // Shuffle eligible players
+    const pool = eligible.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+
+    // Odd player receives a Bye (prefer fewest prior byes)
+    if (pool.length % 2 === 1) {
+      pool.sort(function(a, b) { return a.byes - b.byes; });
+      const byePlayer = pool.shift();
+      byePlayer.byes += 1;
+    }
+
+    const prefix = game.gameKey === 'TEKKEN8' ? 'T8' : 'SF6';
+    let matchIdx = 1;
+    for (let i = 0; i < pool.length; i += 2) {
+      const p1 = pool[i];
+      const p2 = pool[i + 1];
+      game.matches.push({
+        id: prefix + '-R' + game.rotation + '-M' + matchIdx++,
+        rotation: game.rotation,
+        setup: '',
+        status: 'queued',
+        p1Id: p1.id,
+        p1Tag: p1.tag,
+        p2Id: p2.id,
+        p2Tag: p2.tag,
+        winnerId: null,
+        winnerTag: '',
+        loserScore: 0,
+        outcome: '',
+        tie: false,
+        tieStage: '',
+        completedAt: ''
+      });
+    }
+
+    promoteQueuedMatches(game);
+    save();
+  };
+
+  window.recordResult = function(matchId, winnerSide, loserScore, outcome) {
+    const game = getGame();
+    const match = game.matches.find(function(m) { return m.id === matchId; });
+    if (!match || match.status === 'completed') return;
+
+    const p1 = game.players.find(function(p) { return p.id === match.p1Id; });
+    const p2 = game.players.find(function(p) { return p.id === match.p2Id; });
+    if (!p1 || !p2) return;
+
+    pushUndo();
+    match.status = 'completed';
+    match.outcome = outcome;
+    match.completedAt = new Date().toISOString();
+
+    if (outcome === 'double-no-show') {
+      match.winnerId = null;
+      match.winnerTag = '';
+      match.loserScore = '';
+      if (!match.tie) {
+        p1.losses += 1;
+        p2.losses += 1;
+      }
+    } else {
+      const winner = winnerSide === 'p1' ? p1 : p2;
+      const loser = winnerSide === 'p1' ? p2 : p1;
+      match.winnerId = winner.id;
+      match.winnerTag = winner.tag;
+      match.loserScore = outcome === 'forfeit' ? 0 : Number(loserScore || 0);
+      // Tiebreak matches do NOT transfer tokens
+      if (!match.tie) {
+        winner.wins += 1;
+        loser.losses += 1;
+      }
+    }
+
+    promoteQueuedMatches(game);
+
+    // If inside tiebreak, check whether stage finished and advance or crown champion
+    if (game.tiebreakActive && match.tie) {
+      checkTiebreakProgression(game);
+    }
+
+    save();
+  };
+
+  window.closeGame = function() {
+    const game = getGame();
+    if (game.closed) return;
+
+    const pending = game.matches.some(function(m) { return m.status === 'live' || m.status === 'queued'; });
+    if (pending) {
+      alert('Finish all live and queued matches before closing ' + game.displayName + '.');
+      return;
+    }
+
+    const active = game.players.filter(function(p) { return p.tokens > 0; });
+    if (active.length === 0) {
+      alert('No active players with tokens remaining.');
+      return;
+    }
+
+    pushUndo();
+    game.buyinsLocked = true;
+
+    const maxTokens = Math.max.apply(null, active.map(function(p) { return p.tokens; }));
+    const leaders = active.filter(function(p) { return p.tokens === maxTokens; });
+
+    if (leaders.length === 1) {
+      game.closed = true;
+      game.tiebreakActive = false;
+      game.championId = leaders[0].id;
+      game.championTag = leaders[0].tag;
+      save();
+      return;
+    }
+
+    // Multiple leaders tied for max tokens -> launch FT2 Tiebreak (NO token transfers)
+    game.tiebreakActive = true;
+    game.tiebreakRound = 1;
+    scheduleTiebreakRound(game, leaders, 'Tiebreak Stage 1');
+    save();
+  };
+
+  function scheduleTiebreakRound(game, contenders, stageLabel) {
+    const prefix = game.gameKey === 'TEKKEN8' ? 'T8' : 'SF6';
+    const pool = contenders.slice();
+    let idx = 1;
+    if (pool.length % 2 === 1) {
+      // Top-seeded (most wins) gets tiebreak bye into next stage
+      pool.sort(function(a, b) { return b.wins - a.wins; });
+      const byeContender = pool.shift();
+      game._tiebreakCarry = [byeContender.id];
+    } else {
+      game._tiebreakCarry = [];
+    }
+
+    for (let i = 0; i < pool.length; i += 2) {
+      game.matches.push({
+        id: prefix + '-TB' + game.tiebreakRound + '-M' + idx++,
+        rotation: game.rotation + game.tiebreakRound,
+        setup: '',
+        status: 'queued',
+        p1Id: pool[i].id,
+        p1Tag: pool[i].tag,
+        p2Id: pool[i + 1].id,
+        p2Tag: pool[i + 1].tag,
+        winnerId: null,
+        winnerTag: '',
+        loserScore: 0,
+        outcome: '',
+        tie: true,
+        tieStage: stageLabel,
+        completedAt: ''
+      });
+    }
+    promoteQueuedMatches(game);
+  }
+
+  function checkTiebreakProgression(game) {
+    const stagePrefix = (game.gameKey === 'TEKKEN8' ? 'T8' : 'SF6') + '-TB' + game.tiebreakRound + '-';
+    const stageMatches = game.matches.filter(function(m) { return m.tie && m.id.indexOf(stagePrefix) === 0; });
+    const allDone = stageMatches.every(function(m) { return m.status === 'completed'; });
+    if (!allDone) return;
+
+    const advancingIds = (game._tiebreakCarry || []).slice();
+    for (const m of stageMatches) {
+      if (m.winnerId) advancingIds.push(m.winnerId);
+    }
+
+    const advancing = advancingIds
+      .map(function(id) { return game.players.find(function(p) { return p.id === id; }); })
+      .filter(Boolean);
+
+    if (advancing.length === 1) {
+      game.closed = true;
+      game.tiebreakActive = false;
+      game.championId = advancing[0].id;
+      game.championTag = advancing[0].tag;
+      delete game._tiebreakCarry;
+    } else if (advancing.length > 1) {
+      game.tiebreakRound += 1;
+      const label = advancing.length === 2 ? 'Tiebreak Finals' : 'Tiebreak Stage ' + game.tiebreakRound;
+      scheduleTiebreakRound(game, advancing, label);
+    }
+  }
+
+  window.undoAction = function() {
+    if (undoStack.length === 0) return;
+    state = JSON.parse(undoStack.pop());
+    document.getElementById('undoBtn').disabled = undoStack.length === 0;
+    save();
+  };
+
+  window.downloadJsonBackup = function() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'UCB-LL3-redemption-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  window.importJsonBackup = function(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || Number(parsed.version) !== 3 || !parsed.games) {
+          throw new Error('File is not a valid V3 Redemption backup.');
+        }
+        pushUndo();
+        state = parsed;
+        save();
+      } catch (err) {
+        alert('Import failed: ' + err.message);
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  window.exportCsv = function() {
+    const game = getGame();
+    const sorted = getSortedPlayers(game);
+    const lines = ['game,rank,gamer_tag,tokens,wins,losses,buyins,byes,cash_usd,pot_contrib_usd,noxide_share_usd'];
+    sorted.forEach(function(p, idx) {
+      lines.push([
+        '"' + game.displayName + '"',
+        idx + 1,
+        '"' + p.tag.replace(/"/g, '""') + '"',
+        p.tokens,
+        p.wins,
+        p.losses,
+        p.buyins,
+        p.byes,
+        p.buyins * FEE_PER_BUYIN,
+        p.buyins * POT_SHARE,
+        p.buyins * NOXIDE_SHARE
+      ].join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'UCB-LL3-redemption-' + game.gameKey.toLowerCase() + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  function getSortedPlayers(game) {
+    return game.players.slice().sort(function(a, b) {
+      if (game.championId) {
+        if (a.id === game.championId) return -1;
+        if (b.id === game.championId) return 1;
+      }
+      if (b.tokens !== a.tokens) return b.tokens - a.tokens;
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      if (a.losses !== b.losses) return a.losses - b.losses;
+      return a.tag.localeCompare(b.tag);
+    });
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    const game = getGame();
+    const sorted = getSortedPlayers(game);
+    const totalBuyins = game.players.reduce(function(sum, p) { return sum + p.buyins; }, 0);
+    const activeCount = game.players.filter(function(p) { return p.tokens > 0; }).length;
+    const maxTokens = sorted.length > 0 ? sorted[0].tokens : 0;
+
+    document.getElementById('setupCountInput').value = game.setupCount;
+    document.getElementById('kpiActive').textContent = activeCount;
+    document.getElementById('kpiBuyins').textContent = totalBuyins;
+    document.getElementById('kpiCash').textContent = '$' + (totalBuyins * FEE_PER_BUYIN);
+    document.getElementById('kpiPot').textContent = '$' + (totalBuyins * POT_SHARE);
+    document.getElementById('kpiNoxide').textContent = '$' + (totalBuyins * NOXIDE_SHARE);
+    document.getElementById('kpiRotation').textContent = game.tiebreakActive ? 'TB' + game.tiebreakRound : 'R' + Math.max(1, game.rotation);
+
+    const lockBtn = document.getElementById('lockBuyinsBtn');
+    lockBtn.textContent = game.buyinsLocked ? 'Unlock Buy-Ins' : 'Lock Buy-Ins';
+    lockBtn.disabled = game.closed || game.tiebreakActive;
+    document.getElementById('closeGameBtn').disabled = game.closed || game.tiebreakActive;
+    document.getElementById('addPlayerBtn').disabled = game.closed || game.buyinsLocked || game.tiebreakActive;
+    document.getElementById('generateRotBtn').disabled = game.closed || game.tiebreakActive;
+
+    // Status banner
+    const banner = document.getElementById('gameBanner');
+    if (game.closed && game.championTag) {
+      banner.innerHTML = '<div class="banner champ">CHAMPION CROWNED: ' + esc(game.championTag) + ' — Wins $' + (totalBuyins * POT_SHARE) + ' Prize Pot!</div>';
+    } else if (game.tiebreakActive) {
+      banner.innerHTML = '<div class="banner tb">TIEBREAK ACTIVE (FT2 — No Token Transfers) — Stage ' + game.tiebreakRound + '</div>';
+    } else {
+      banner.innerHTML = '';
+    }
+
+    // Roster table
+    const tbody = document.getElementById('rosterBody');
+    if (sorted.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px">No players added yet.</td></tr>';
+    } else {
+      tbody.innerHTML = sorted.map(function(p, idx) {
+        const isChamp = game.championId === p.id;
+        const isLeader = !game.closed && p.tokens === maxTokens && maxTokens > 0;
+        const rowClass = isChamp || isLeader ? 'leader' : (p.tokens <= 0 ? 'eliminated' : '');
+        let actionHtml = '';
+        if (isChamp) {
+          actionHtml = '<span class="pill champ">Champion</span>';
+        } else if (p.tokens > 0) {
+          actionHtml = '<span class="pill active">Active</span>';
+        } else if (canBuyback(game, p)) {
+          actionHtml = '<button class="small success" onclick="buybackPlayer(\'' + p.id + '\')">+$10 Buyback (3T)</button>';
+        } else {
+          actionHtml = '<span class="pill elim">Eliminated</span>';
+        }
+        return '<tr class="' + rowClass + '">' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + esc(p.tag) + '</strong></td>' +
+          '<td><strong>' + p.tokens + '</strong></td>' +
+          '<td>' + p.wins + '-' + p.losses + '</td>' +
+          '<td>' + p.buyins + '</td>' +
+          '<td>' + p.byes + '</td>' +
+          '<td>' + actionHtml + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    // Live & Queued matches
+    const liveMatches = game.matches.filter(function(m) { return m.status === 'live'; });
+    const queuedMatches = game.matches.filter(function(m) { return m.status === 'queued'; });
+
+    const renderMatchCard = function(m) {
+      const isLive = m.status === 'live';
+      return '<div class="match-card ' + (isLive ? 'live' : '') + (m.tie ? ' tie' : '') + '">' +
+        '<div class="match-meta">' +
+          '<span>' + esc(m.id) + (m.tie ? ' • <span class="pill tb">' + esc(m.tieStage || 'TB') + '</span>' : ' • Rotation ' + m.rotation) + '</span>' +
+          '<span>' + (isLive ? 'SETUP ' + m.setup + ' (LIVE)' : 'QUEUED') + '</span>' +
+        '</div>' +
+        '<div class="match-players">' + esc(m.p1Tag) + ' <span style="color:var(--muted);font-weight:400">vs</span> ' + esc(m.p2Tag) + '</div>' +
+        '<div class="match-actions">' +
+          '<button class="small success" onclick="recordResult(\'' + m.id + '\',\'p1\',0,\'regulation\')">' + esc(m.p1Tag) + ' 2-0</button>' +
+          '<button class="small success" onclick="recordResult(\'' + m.id + '\',\'p1\',1,\'regulation\')">' + esc(m.p1Tag) + ' 2-1</button>' +
+          '<button class="small primary" onclick="recordResult(\'' + m.id + '\',\'p2\',0,\'regulation\')">' + esc(m.p2Tag) + ' 2-0</button>' +
+          '<button class="small primary" onclick="recordResult(\'' + m.id + '\',\'p2\',1,\'regulation\')">' + esc(m.p2Tag) + ' 2-1</button>' +
+          '<button class="small warn" onclick="recordResult(\'' + m.id + '\',\'p1\',0,\'forfeit\')">' + esc(m.p1Tag) + ' (FF)</button>' +
+          '<button class="small warn" onclick="recordResult(\'' + m.id + '\',\'p2\',0,\'forfeit\')">' + esc(m.p2Tag) + ' (FF)</button>' +
+          '<button class="small danger" onclick="recordResult(\'' + m.id + '\',null,0,\'double-no-show\')">Both Absent</button>' +
+        '</div>' +
+      '</div>';
+    };
+
+    document.getElementById('liveMatchesBox').innerHTML = liveMatches.length
+      ? liveMatches.map(renderMatchCard).join('')
+      : '<p style="color:var(--muted);font-size:13px;margin:0 0 8px">No live matches on setups.</p>';
+
+    document.getElementById('queuedMatchesBox').innerHTML = queuedMatches.length
+      ? '<h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin:12px 0 8px">Waiting Queue (' + queuedMatches.length + ')</h3>' +
+        queuedMatches.map(renderMatchCard).join('')
+      : '';
+
+    // Completed history (newest first)
+    const completed = game.matches.filter(function(m) { return m.status === 'completed'; }).slice().reverse();
+    const hBody = document.getElementById('historyBody');
+    if (completed.length === 0) {
+      hBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:14px">No completed matches yet.</td></tr>';
+    } else {
+      hBody.innerHTML = completed.map(function(m) {
+        let resText = '';
+        if (m.outcome === 'double-no-show') {
+          resText = 'Both Absent (-1T each)';
+        } else if (m.outcome === 'forfeit') {
+          resText = esc(m.winnerTag) + ' (Forfeit)';
+        } else {
+          resText = esc(m.winnerTag) + ' 2-' + m.loserScore;
+        }
+        let tags = '';
+        if (m.tie) tags += '<span class="pill tb">' + esc(m.tieStage || 'TB') + '</span> ';
+        if (m.outcome === 'forfeit') tags += '<span class="pill ff">FF</span> ';
+        if (m.outcome === 'double-no-show') tags += '<span class="pill dns">DNS</span> ';
+        return '<tr>' +
+          '<td><code>' + esc(m.id) + '</code></td>' +
+          '<td>' + esc(m.p1Tag) + ' vs ' + esc(m.p2Tag) + '</td>' +
+          '<td><strong>' + resText + '</strong></td>' +
+          '<td>' + tags + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
