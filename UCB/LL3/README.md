@@ -4,7 +4,7 @@ Saturday, December 5, 2026 · Noxide Esports, Columbia MD · Tekken 8 + Street F
 
 | Folder | Use |
 |---|---|
-| `html/` | Six browser overlays (Brackets, Matchup, Live, Redemption, Broadcast, Team Battle). Open in Chrome or a vMix Browser input. Put `LL3_fire-2.mp4` in `html/assets/`. See `html/LL3_README.md`. |
+| `html/` | Seven browser overlays (Brackets, Matchup, Live, Redemption, Broadcast, Team Battle, Match Info). Open in Chrome or a vMix Browser input. Put `LL3_fire-2.mp4` in `html/assets/`. See `html/LL3_README.md`. |
 | `vmix/LL3_vMix/` | 58 vMix XAML titles + live feed from the event sheet. See `vmix/LL3_vMix/README.md`. |
 | `graphics/` | Check-in slides (UCB, Noxide, Black Winter), schedule, P1 / P2 cards, public schedule one-pager (1080x1350). `graphics/print/`: P1 / P2 stage-side cards and the one-pager as letter PDFs. |
 

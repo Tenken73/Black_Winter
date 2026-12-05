@@ -14,6 +14,7 @@ See-through windows (camera, replay, in-game bar) are transparent in the clean U
 | LL3_Broadcast.html | One page per sponsor (Rotate; UCB + Noxide pages carry a socials QR) · Starting Soon · Be Right Back · Halftime raffle · Thanks for Watching · Check-in UCB/Noxide/Black Winter · P1/P2 sides · Schedule · Upcoming · Socials · QR · Transition | 5 |
 | LL3_Redemption.html | Board (on the hill, streak, pot, challenger, active players, total wins) · Standings · Match queue | stream / stage |
 | LL3_TeamBattle.html | 5v5 Team Battle, loser off the sticks | stream / stage |
+| LL3_MatchInfo.html | Omen vs Ravenger card: series score + who is on the sticks | stream / stage |
 
 Art-only PNG per view (for vMix titles): `layers/LL3_<file>_L2_<view>.png`.
 Rebuild after edits: `python layers/src/LL3_build_brackets.py`, `LL3_build_teambattle.py`, `LL3_build_screens.py` (needs `pip install playwright qrcode` + `playwright install chromium`).
