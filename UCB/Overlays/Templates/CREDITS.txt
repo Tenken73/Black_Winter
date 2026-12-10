@@ -1,0 +1,19 @@
+UCB Overlays — credits and licences
+Made by Black Winter for UCB (Ultimate Competitive Battlegrounds).
+
+Fonts (SIL Open Font License 1.1, https://openfontlicense.org)
+  Oswald      — Vernon Adams, Kalapi Gajjar, Cyreal
+  Cinzel      — Natanael Gama
+  Pirata One  — Rodrigo Fuenzalida, Nicolas Massi
+
+QR codes
+  qrcode-generator 1.4.4 — Kazuhiko Arase, MIT License
+  https://github.com/kazuhikoarase/qrcode-generator
+  "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+Logos
+  UCB, Rebellion, Noxide Esports and Black Winter logos belong to their owners
+  and are included for use in UCB events only.
+
+Data
+  Live brackets and matches come from the start.gg API (https://developer.start.gg).
